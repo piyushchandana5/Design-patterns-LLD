@@ -25,3 +25,53 @@ class Database:
         print("Database created")
 
 
+
+# ==============================================================================
+# 2. INITIALIZATION-SAFE SINGLETON (Single-Threaded)
+# ==============================================================================
+# Problem Solved:
+#   - Prevents `__init__` from running multiple times on the same instance.
+#   - Stops subsequent calls from overwriting initial attributes/state.
+#
+# How It Works:
+#   - Sets `_initialized = False` inside `__new__` when the object is first created.
+#   - Checks `if self._initialized:` at the start of `__init__` to skip re-setup.
+#
+# Remaining Limitation:
+#   - Still NOT thread-safe (race condition possible if multiple threads call
+#     the constructor at the exact same time).
+# ==============================================================================
+
+
+ """
+    Initialization-safe Singleton implementation (single-threaded).
+
+    Purpose:
+        Guarantees that `__init__` runs only once when the instance is first
+        created, preventing repeated setup logic or accidental overwriting of
+        attributes on subsequent calls.
+
+    Mechanism:
+        - Attaches an `_initialized = False` flag to the new instance inside `__new__`.
+        - Checks `if self._initialized:` at the entry of `__init__` to return early.
+
+    Trade-offs:
+        - Safe for single-threaded applications where state must remain intact.
+        - Not thread-safe: concurrent threads can still cause a race condition
+          during initial instantiation.
+    """
+
+ class Database:
+     _instance = None
+
+     def __new__(cls):
+         if cls._instance is None:
+             cls._instance = super().__new__(cls)
+             cls._instance._initialized = False
+         return cls._instance
+
+     def __init__(self):
+         if self._initialized:
+             return
+         self._initialized = True
+
