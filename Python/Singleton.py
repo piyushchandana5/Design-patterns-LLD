@@ -101,10 +101,43 @@ class Database:
                 cls._instance._initialized = False
             return cls._instance
 
-    def __init__(self):
-        with self._lock:
-            if self._initialized:
-                return
-            self._initialized = True
+
+
+ """
+    Thread-safe Singleton implementation using Double-Checked Locking.
+
+    Ensures that only one instance of the Database class is created,
+    even when multiple threads attempt to create an instance
+    simultaneously.
+
+    The first check avoids unnecessary lock acquisition when an
+    instance already exists, improving performance.
+
+    The second check, performed inside the lock, prevents multiple
+    threads from creating separate instances while waiting for
+    the lock.
+
+    This implementation supports lazy instantiation, meaning the
+    instance is created only when it is first requested.
+
+    Note:
+        Thread safety applies to instance creation. Additional
+        initialization logic and shared mutable data may require
+        separate synchronization.
+    """
+
+
+import threading
+
+class Database:
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls):
+        if cls._instance is None:
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = super().__new__(cls)
+        return cls._instance
 
 
