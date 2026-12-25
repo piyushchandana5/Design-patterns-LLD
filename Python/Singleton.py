@@ -75,3 +75,36 @@ class Database:
              return
          self._initialized = True
 
+
+"""
+   Thread-safe implementation of the Singleton design pattern.
+
+   Ensures that only one instance of the class is created,
+   even when multiple threads attempt to instantiate it
+   simultaneously.
+
+   A threading lock prevents race conditions during instance
+   creation. All subsequent instantiation requests return
+   the existing instance.
+   """
+import threading
+
+class Database:
+
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls):
+        with cls._lock:
+            if cls._instance is None:
+                cls._instance = super().__new__(cls)
+                cls._instance._initialized = False
+            return cls._instance
+
+    def __init__(self):
+        with self._lock:
+            if self._initialized:
+                return
+            self._initialized = True
+
+
